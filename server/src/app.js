@@ -7,6 +7,7 @@ const clienteRoutes = require('./routes/clienteRoutes');
 const computadorRoutes = require('./routes/computadorRoutes');
 const sesionRoutes = require('./routes/sesionRoutes');
 const authRoutes = require('./routes/authRoutes');
+const usuarioRoutes = require('./routes/usuarioRoutes');
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/clientes', verificarToken, clienteRoutes);
 app.use('/api/computadores', verificarToken, computadorRoutes);
 app.use('/api/sesiones', verificarToken, sesionRoutes);
+app.use('/api/usuarios', verificarToken, usuarioRoutes);
 
 
 app.use((req, res) => {
