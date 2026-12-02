@@ -7,13 +7,19 @@ class ComputadorService {
 
     async obtener(id) {
         const computador = await repository.findById(id);
-        if (!computador) throw new Error('Computador no encontrado');
+        if (!computador) {
+            const error = new Error('Computador no encontrado');
+            error.status = 404;
+            throw error;
+        }
         return computador;
     }
 
     async crear(data) {
         if (!Number.isInteger(Number(data.numero))) {
-            throw new Error('El número del computador debe ser válido');
+            const error = new Error('El número del computador debe ser válido');
+            error.status = 400;
+            throw error;
         }
 
         return repository.create({
@@ -24,13 +30,21 @@ class ComputadorService {
 
     async actualizar(id, data) {
         const computador = await repository.update(id, data);
-        if (!computador) throw new Error('Computador no encontrado');
+        if (!computador) {
+            const error = new Error('Computador no encontrado');
+            error.status = 404;
+            throw error;
+        }
         return computador;
     }
 
     async eliminar(id) {
         const computador = await repository.delete(id);
-        if (!computador) throw new Error('Computador no encontrado');
+        if (!computador) {
+            const error = new Error('Computador no encontrado');
+            error.status = 404;
+            throw error;
+        }
         return computador;
     }
 }
