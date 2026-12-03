@@ -1,17 +1,36 @@
+document.addEventListener('alpine:init', () => {
+    Alpine.data('loginApp', () => ({
+        usuario: '',
+        contrasena: '',
+        aviso: '',
+        cargando: false,
 
-document.getElementById('form-login').addEventListener('submit', function (evento) {
-    evento.preventDefault();
+        init() {
+            if (sessionStorage.getItem('token')) {
+                location.href = Sesion.esAdmin() ? RUTA_ADMIN : RUTA_INICIO;
+            }
+        },
 
-    const usuario = document.getElementById('usuario').value.trim();
-    const contrasena = document.getElementById('contrasena').value.trim();
-    const mensajeError = document.getElementById('mensaje-error');
+        async ingresar() {
+            this.aviso = '';
 
-    if (usuario === '' || contrasena === '') {
-        mensajeError.textContent = 'Debes ingresar usuario y contraseña.';
-        return;
-    }
+            if (this.usuario.trim() === '' || this.contrasena === '') {
+                this.aviso = 'Oye yapo como no vai a poner nada.';
+                return;
+            }
 
-    mensajeError.textContent = '';
-    alert('Esta es solo la vista de login — el acceso real se implementará en una entrega futura.');
+            this.cargando = true;
+            try {
+                const datos = await AuthAPI.login(this.usuario.trim(), this.contrasena);
+                Sesion.guardar(datos.token, datos.usuario);
+                location.href = datos.usuario.rol === 'admin' ? RUTA_ADMIN : RUTA_INICIO;
+            } catch (error) {
+                this.aviso = error.message === 'Credenciales incorrectas'
+                    ? 'ta mala la custion ermano.'
+                    : 'No se pudo conectar con el servidor.';
+            } finally {
+                this.cargando = false;
+            }
+        }
+    }));
 });
-

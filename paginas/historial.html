@@ -7,9 +7,11 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/panel.css">
     <link rel="stylesheet" href="../css/gestsesiones.css">
+    <link rel="stylesheet" href="../css/boykisser.css">
+    <script defer src="../js/config.js"></script>
+    <script defer src="../js/api.js"></script>
     <script defer src="../js/historial.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
-    <link rel="stylesheet" href="../css/boykisser.css">
 </head>
 <body>
     <div class="layout">
@@ -28,6 +30,7 @@
 
         <main class="contenido" x-data="historialApp">
             <h1>Historial de Sesiones</h1>
+            <p class="mensaje-error" x-show="error" x-text="error"></p>
 
             <div class="card">
                 <h2>Filtros</h2>
@@ -39,8 +42,8 @@
                     <label>Computador:</label>
                     <select x-model="filtComp">
                         <option value="">Todos</option>
-                        <template x-for="pc in listacomp" :key="pc.id">
-                            <option :value="pc.id" x-text="pc.nombre"></option>
+                        <template x-for="pc in listacomp" :key="pc._id">
+                            <option :value="pc._id" x-text="formato.pc(pc)"></option>
                         </template>
                     </select>
                 </div>
@@ -48,8 +51,8 @@
                     <label>Cliente:</label>
                     <select x-model="filtCliente">
                         <option value="">Todos</option>
-                        <template x-for="c in listaclientes" :key="c.id">
-                            <option :value="c.id" x-text="c.nombre"></option>
+                        <template x-for="c in listaclientes" :key="c._id">
+                            <option :value="c._id" x-text="c.nombre"></option>
                         </template>
                     </select>
                 </div>
@@ -64,27 +67,29 @@
                             <th @click="ordenarPor('cliente')" style="cursor:pointer" x-text="'Cliente' + flecha('cliente')"></th>
                             <th @click="ordenarPor('computador')" style="cursor:pointer" x-text="'Computador' + flecha('computador')"></th>
                             <th @click="ordenarPor('fecha')" style="cursor:pointer" x-text="'Fecha' + flecha('fecha')"></th>
-                            <th @click="ordenarPor('horainicio')" style="cursor:pointer" x-text="'Hora inicio' + flecha('horainicio')"></th>
+                            <th @click="ordenarPor('horaInicio')" style="cursor:pointer" x-text="'Hora inicio' + flecha('horaInicio')"></th>
                             <th>Hora fin</th>
-                            <th @click="ordenarPor('duracionmin')" style="cursor:pointer" x-text="'Duración (min)' + flecha('duracionmin')"></th>
-                            <th @click="ordenarPor('montofinal')" style="cursor:pointer" x-text="'Monto final' + flecha('montofinal')"></th>
+                            <th @click="ordenarPor('duracionMin')" style="cursor:pointer" x-text="'Duración (min)' + flecha('duracionMin')"></th>
+                            <th @click="ordenarPor('montoFinal')" style="cursor:pointer" x-text="'Monto final' + flecha('montoFinal')"></th>
+                            <th>Acción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <template x-for="(s, i) in filtradas()" :key="i">
+                        <template x-for="s in filtradas()" :key="s._id">
                             <tr>
-                                <td x-text="nombreCliente(s.clienteid)"></td>
-                                <td x-text="nombreComp(s.compid)"></td>
-                                <td x-text="s.fecha"></td>
-                                <td x-text="s.horainicio"></td>
-                                <td x-text="s.horafin"></td>
-                                <td x-text="s.duracionmin"></td>
-                                <td x-text="'$' + s.montofinal"></td>
+                                <td x-text="formato.cliente(s.cliente)"></td>
+                                <td x-text="formato.pc(s.computador)"></td>
+                                <td x-text="formato.fecha(s.horaInicio)"></td>
+                                <td x-text="formato.hora(s.horaInicio)"></td>
+                                <td x-text="s.horaFin ? formato.hora(s.horaFin) : 'En curso'"></td>
+                                <td x-text="s.duracionMin ?? '-'"></td>
+                                <td x-text="formato.dinero(s.montoFinal)"></td>
+                                <td><button type="button" @click="eliminar(s)">Eliminar</button></td>
                             </tr>
                         </template>
                     </tbody>
                 </table>
-                <p x-show="filtradas().length == 0">No hay sesiones que coincidan con los filtros.</p>
+                <p x-show="filtradas().length === 0">No hay sesiones que coincidan con los filtros.</p>
             </div>
         </main>
     </div>

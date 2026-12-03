@@ -7,13 +7,12 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/panel.css">
     <link rel="stylesheet" href="../css/gestsesiones.css">
+    <link rel="stylesheet" href="../css/boykisser.css">
+    <script defer src="../js/config.js"></script>
+    <script defer src="../js/api.js"></script>
     <script defer src="../js/clientes.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
-    <link rel="stylesheet" href="../css/boykisser.css">
 </head>
-
-
-
 <body>
     <div class="layout">
         <aside class="sidebar">
@@ -25,7 +24,6 @@
                 <a href="sesion.html">Registro de Sesión</a>
                 <a href="historial.html">Historial de NekoSesiones</a>
                 <a href="inicio_admin.html">Admin meow >:3</a>
-                
             </nav>
             <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
         </aside>
@@ -41,17 +39,16 @@
             </div>
 
             <div class="card">
-                <h2>Registrar nuevo cliente</h2>
-                <form @submit.prevent="registrar()">
+                <h2 x-text="editandoId ? 'Editar cliente' : 'Registrar nuevo cliente'"></h2>
+                <form @submit.prevent="guardar()" novalidate>
                     <div class="campo">
                         <label>Nombre:</label>
-                        <input type="text" x-model="nombre" required>
+                        <input type="text" x-model="nombre" required minlength="2">
                     </div>
-                    <div class="campo">
-                        <label>Correo:</label>
-                        <input type="email" x-model="correo" required>
-                    </div>
-                    <button type="submit">Registrar</button>
+                    <p class="mensaje-error" x-show="error" x-text="error"></p>
+                    <p x-show="mensaje" x-text="mensaje"></p>
+                    <button type="submit" x-text="editandoId ? 'Guardar cambios' : 'Registrar'"></button>
+                    <button type="button" x-show="editandoId" @click="cancelar()">Cancelar</button>
                 </form>
             </div>
 
@@ -60,27 +57,29 @@
                 <table id="tablacli">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>#</th>
                             <th>Nombre</th>
-                            <th>Correo</th>
+                            <th>Registrado</th>
                             <th>Acción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <template x-for="c in admin.buscar(busqueda)" :key="c.id">
+                        <template x-for="(c, i) in filtrados()" :key="c._id">
                             <tr>
-                                <td x-text="c.id"></td>
+                                <td x-text="i + 1"></td>
                                 <td x-text="c.nombre"></td>
-                                <td x-text="c.correo"></td>
+                                <td x-text="formato.fecha(c.createdAt)"></td>
                                 <td>
                                     <button type="button" @click="editar(c)">Editar</button>
+                                    <button type="button" @click="eliminar(c)">Eliminar</button>
                                 </td>
                             </tr>
                         </template>
                     </tbody>
-                </table>                
+                </table>
+                <p x-show="filtrados().length === 0">No hay clientes que coincidan.</p>
             </div>
         </main>
     </div>
-  </body>
+</body>
 </html>

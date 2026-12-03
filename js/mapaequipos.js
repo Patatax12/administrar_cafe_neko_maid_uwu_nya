@@ -1,54 +1,85 @@
-const computadores = [
-    { codigo: "PC-01", nombre: "Estación 1", ubicacion: "Pasillo 1", estado: "ocupado" },
-    { codigo: "PC-02", nombre: "Estación 2", ubicacion: "Pasillo 2", estado: "ocupado" },
-    { codigo: "PC-03", nombre: "Estación 3", ubicacion: "Pasillo 1", estado: "ocupado" },
-    { codigo: "PC-04", nombre: "Estación 4", ubicacion: "Pasillo 1 Piso 2", estado: "ocupado" },
-    { codigo: "PC-05", nombre: "Estación 5", ubicacion: "Pasillo 2 Piso 2", estado: "fuera de servicio" },
-    { codigo: "PC-06", nombre: "Estación 6", ubicacion: "Escondite del Papu", estado: "reservado" },
-    { codigo: "PC-07", nombre: "Estación 7", ubicacion: "El otro escondite del papu", estado: "disponible" },
-];
-
-const clientes = ["DON DANNY", "OYE YA PO ARIEL", "Ola Keki", "Felipe CACARMAN", "asi no era we :v"];
+Sesion.exigir();
 
 function textoEstado(estado) {
     const textos = {
-        disponible: "Disponible :D",
-        ocupado: "Ocupado UnU",
-        reservado: "Reservado >:C",
-        "fuera de servicio": "Fuera de servicio :'v",
+        disponible: 'Disponible :D',
+        ocupado: 'Ocupado UnU'
     };
-    return textos[estado];
+    return textos[estado] || estado;
 }
 
 function claseEstado(estado) {
-    return `estado-${estado.replace(/\s+/g, "-")}`;
+    return 'estado-' + String(estado).replace(/\s+/g, '-');
 }
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('mapa', () => ({
-        computadores: computadores,
-        clientes: clientes,
+        computadores: [],
+        clientes: [],
+        activas: [],
         filtro: '',
         equipoElegido: null,
         clienteElegido: '',
         error: '',
+
+        async init() {
+            await this.cargar();
+        },
+
+        async cargar() {
+            try {
+                const [computadores, clientes, activas] = await Promise.all([
+                    ComputadoresAPI.listar(),
+                    ClientesAPI.listar(),
+                    SesionesAPI.activas()
+                ]);
+                this.computadores = computadores;
+                this.clientes = clientes;
+                this.activas = activas;
+            } catch (e) {
+                this.error = e.message;
+            }
+        },
 
         visibles() {
             if (this.filtro === '') return this.computadores;
             return this.computadores.filter(pc => pc.estado === this.filtro);
         },
 
-        iniciarSesion() {
+        detalle(pc) {
+            const s = this.activas.find(s => s.computador && s.computador._id === pc._id);
+            if (s) return formato.cliente(s.cliente) + ' · ' + formato.minutosDesde(s.horaInicio) + ' min';
+            return formato.dinero(pc.precioPorHora) + ' / hora';
+        },
+
+        clickEquipo(pc) {
+            this.error = '';
+            if (pc.estado !== 'disponible') {
+                this.error = formato.pc(pc) + ' está ocupado. Finaliza su sesión en "Registro de Sesión".';
+                return;
+            }
+            this.equipoElegido = pc;
+            this.clienteElegido = '';
+        },
+
+        async iniciarSesion() {
             if (this.clienteElegido === '') {
                 this.error = 'Elige un cliente para iniciar la sesión.';
                 return;
             }
-            this.equipoElegido.estado = 'ocupado';
-            this.equipoElegido = null;
+            try {
+                await SesionesAPI.iniciar(this.clienteElegido, this.equipoElegido._id);
+                this.equipoElegido = null;
+                this.error = '';
+                await this.cargar();
+            } catch (e) {
+                this.error = e.message;
+            }
         },
 
         cancelar() {
             this.equipoElegido = null;
+            this.error = '';
         }
     }));
 });

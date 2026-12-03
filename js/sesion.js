@@ -1,183 +1,106 @@
-class Computador{
-    constructor(id){
-        this.estado="disponible";
-        this.id=id;
-        this.precioPorHora=1000;
-    }
-}
-
-class Cliente{
-    constructor(id,nombre){
-        this.id=id;
-        this.nombre=nombre;
-    }
-}
-
-class Sesion{
-    constructor(id,clienteid,compid,preciohora){
-        this.id=id;
-        this.clienteid=clienteid;
-        this.compid=compid;
-        this.fecha=new Date().toLocaleDateString();
-        this.horainicio=new Date().toLocaleTimeString();
-        this.horafin=null;
-        this.duracionmin=null;
-        this.preciohora=preciohora;
-        this.costoservicio=0;
-        this.montofinal=null;
-    }
-}
-
-class admcomp{
-    constructor(){
-        this.listpc=[];
-        for(let i=0;i<10;i++){
-            this.listpc.push(new Computador(i+1));
-        }
-    }
-
-    disponibles(){
-        let resultado=[];
-        for(let i=0;i<this.listpc.length;i++){
-            if(this.listpc[i].estado=="disponible"){
-                resultado.push(this.listpc[i]);
-            }
-        }
-        return resultado;
-    }
-
-    buscarporid(id){
-        for(let i=0;i<this.listpc.length;i++){
-            if(this.listpc[i].id==id){
-                return this.listpc[i];
-            }
-        }
-        return null;
-    }
-}
-
-class admclientes{
-    constructor(){
-        this.listclientes=[];
-        this.listclientes.push(new Cliente(1,"elpepe"));
-        this.listclientes.push(new Cliente(2,"etesech"));
-        this.listclientes.push(new Cliente(3,":3"));
-    }
-
-    buscarporid(id){
-        for(let i=0;i<this.listclientes.length;i++){
-            if(this.listclientes[i].id==id){
-                return this.listclientes[i];
-            }
-        }
-        return null;
-    }
-}
+Sesion.exigir();
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('sesionApp', () => ({
-        listaclientes: new admclientes(),
-        listacomp: new admcomp(),
-        listasesiones: [],
-        siguienteidsesion: 1,
+        clientes: [],
+        computadores: [],
+        activas: [],
         clienteElegido: '',
         compElegido: '',
         error: '',
         boletaTexto: '',
 
-        activas() {
-            let resultado = [];
-            for (let i = 0; i < this.listasesiones.length; i++) {
-                if (this.listasesiones[i].horafin == null) {
-                    resultado.push(this.listasesiones[i]);
-                }
+        async init() {
+            await this.cargar();
+        },
+
+        async cargar() {
+            try {
+                const [clientes, computadores, activas] = await Promise.all([
+                    ClientesAPI.listar(),
+                    ComputadoresAPI.listar(),
+                    SesionesAPI.activas()
+                ]);
+                this.clientes = clientes;
+                this.computadores = computadores;
+                this.activas = activas;
+            } catch (e) {
+                this.error = e.message;
             }
-                return resultado;
         },
 
-        nombreCliente(id) {
-            let c = this.listaclientes.buscarporid(id);
-            if (c == null) return '';
-            return c.nombre;
+        disponibles() {
+            return this.computadores.filter(pc => pc.estado === 'disponible');
         },
 
-        iniciarsesion() {
+        async iniciarsesion() {
             this.error = '';
 
-            if (this.clienteElegido==='') {
-                this.error='Debes seleccionar un cliente.';
+            if (this.clienteElegido === '') {
+                this.error = 'Debes seleccionar un cliente.';
                 return;
             }
-            if (this.compElegido==='') {
+            if (this.compElegido === '') {
                 this.error = 'Debes seleccionar un computador.';
                 return;
             }
 
-            let comp = this.listacomp.buscarporid(Number(this.compElegido));
-            if (comp == null || comp.estado != "disponible") {
-                this.error = 'Ese computador ya no está disponible.';
-                return;
+            try {
+                await SesionesAPI.iniciar(this.clienteElegido, this.compElegido);
+                this.clienteElegido = '';
+                this.compElegido = '';
+                await this.cargar();
+            } catch (e) {
+                this.error = e.message;
             }
-
-            let nueva=new Sesion(
-                this.siguienteidsesion,
-                Number(this.clienteElegido),
-                comp.id,
-                comp.precioPorHora
-            );
-            this.siguienteidsesion++;
-            this.listasesiones.push(nueva);
-            comp.estado = "ocupado";
-
-            this.clienteElegido = '';
-            this.compElegido = '';
         },
 
-        finalizarsesion(sesion) {
+        async finalizarsesion(s) {
             this.error = '';
+            const nombre = formato.cliente(s.cliente);
 
-            if (!confirm('¿Finalizar la sesión de ' + this.nombreCliente(sesion.clienteid) + '?')) return;
+            if (!confirm('¿Finalizar la sesión de ' + nombre + '?')) return;
 
-            let duracion = prompt("Duración de la sesión en minutos:", "60");
-            if (duracion == null) return;
+            // Se sugiere la duración real transcurrida (mínimo 1 minuto)
+            const sugerida = Math.max(1, formato.minutosDesde(s.horaInicio));
+            let duracion = prompt('Duración de la sesión en minutos:', String(sugerida));
+            if (duracion === null) return;
             duracion = Number(duracion);
             if (isNaN(duracion) || duracion <= 0) {
                 this.error = 'La duración debe ser un número mayor a 0.';
                 return;
             }
 
-            let servicios=prompt("Costo fijo por servicios (0 si no aplica):", "0");
-            if (servicios==null) return;
-            servicios=Number(servicios);
+            let servicios = prompt('Costo fijo por servicios (0 si no aplica):', '0');
+            if (servicios === null) return;
+            servicios = Number(servicios);
             if (isNaN(servicios) || servicios < 0) {
                 this.error = 'El costo de servicios debe ser un número desde 0.';
                 return;
             }
 
-            let montouso = (duracion / 60) * sesion.preciohora;
-
-            sesion.horafin = new Date().toLocaleTimeString();
-            sesion.duracionmin = duracion;
-            sesion.costoservicio = servicios;
-            sesion.montofinal = Math.round(montouso + servicios);
-
-            let comp=this.listacomp.buscarporid(sesion.compid);
-            if (comp!=null) comp.estado = "disponible";
-
-            this.mostrarboleta(sesion);
+            try {
+                const finalizada = await SesionesAPI.finalizar(s._id, duracion, servicios);
+                this.mostrarboleta(finalizada);
+                await this.cargar();
+            } catch (e) {
+                this.error = e.message;
+            }
         },
 
-        mostrarboleta(sesion) {
-            let costouso = Math.round((sesion.duracionmin / 60) * sesion.preciohora);
+        mostrarboleta(s) {
+            const costouso = Math.round((s.duracionMin / 60) * s.precioHora);
 
-            let texto = "Cliente: " + this.nombreCliente(sesion.clienteid) + "\n";
-            texto += "Fecha: " + sesion.fecha + "\n";
-            texto += "Duración: " + sesion.duracionmin + " minutos\n";
-            texto += "Precio por hora: $" + sesion.preciohora + "\n";
-            texto += "Costo uso computador: $" + costouso + "\n";
-            texto += "Costo servicios: $" + sesion.costoservicio + "\n";
-            texto += "------------------------\n";
-            texto += "TOTAL: $" + sesion.montofinal;
+            let texto = 'Cliente: ' + formato.cliente(s.cliente) + '\n';
+            texto += 'Computador: ' + formato.pc(s.computador) + '\n';
+            texto += 'Fecha: ' + formato.fecha(s.fecha) + '\n';
+            texto += 'Inicio: ' + formato.hora(s.horaInicio) + '  |  Fin: ' + formato.hora(s.horaFin) + '\n';
+            texto += 'Duración: ' + s.duracionMin + ' minutos\n';
+            texto += 'Precio por hora: ' + formato.dinero(s.precioHora) + '\n';
+            texto += 'Costo uso computador: ' + formato.dinero(costouso) + '\n';
+            texto += 'Costo servicios: ' + formato.dinero(s.costoServicio) + '\n';
+            texto += '------------------------\n';
+            texto += 'TOTAL: ' + formato.dinero(s.montoFinal);
 
             this.boletaTexto = texto;
         }
