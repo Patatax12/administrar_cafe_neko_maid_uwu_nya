@@ -37,7 +37,7 @@ class UsuarioService {
             throw error;
         }
 
-        if (data.rol && !['nekoadmin', 'nekoencargado'].includes(data.rol)) {
+        if (data.rol && !['admin', 'encargado'].includes(data.rol)) {
             const error = new Error('Rol inválido');
             error.status = 400;
             throw error;
@@ -48,7 +48,7 @@ class UsuarioService {
         const creado = await repository.create({
             nombreUsuario: nombreNormalizado,
             contrasena: contrasenaHash,
-            rol: data.rol || 'nekoencargado'
+            rol: data.rol || 'encargado'
         });
 
         return {
@@ -73,7 +73,7 @@ class UsuarioService {
         }
 
         if (data.rol !== undefined) {
-            if (!['nekoadmin', 'nekoencargado'].includes(data.rol)) {
+            if (!['admin', 'encargado'].includes(data.rol)) {
                 const error = new Error('Rol inválido');
                 error.status = 400;
                 throw error;
