@@ -1,3 +1,18 @@
+/* =========================================================
+   Tema NekoNeón (oscuro + rosa/verde neón) — base y login
+   ========================================================= */
+:root {
+    --bg-dark: #121212;
+    --panel-bg: #1e1e1e;
+    --panel-bg-2: #2a2a2a;
+    --neon-pink: #ff80bf;
+    --neon-green: #69f0ae;
+    --danger-red: #ff5252;
+    --border-color: #333;
+    --texto: #ffffff;
+    --texto-suave: #aaaaaa;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -5,30 +20,33 @@
 }
 
 body {
-    font-family: 'Times New Roman', Times, serif;
-    background-color: #490a3f;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--texto);
     min-height: 100vh;
     display: flex;
-
 }
 
 .login-container {
-    background-color: #ffffff;
+    background-color: var(--panel-bg);
     padding: 40px;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 25px rgba(255, 128, 191, 0.15);
     width: 100%;
     max-width: 350px;
+    margin: auto;
 }
 
 .login-container h1 {
-    color: #1e293b;
+    font-size: 28px;
+    color: var(--neon-pink);
     text-align: center;
     margin-bottom: 5px;
 }
 
 .login-container p {
-    color: #555555;
+    color: var(--texto-suave);
     text-align: center;
     margin-bottom: 25px;
     font-size: 14px;
@@ -41,25 +59,30 @@ body {
 .campo label {
     display: block;
     margin-bottom: 6px;
-    font-weight: bold;
-    color: #1e293b;
+    font-weight: 600;
+    color: #dddddd;
 }
 
 .campo input {
     width: 100%;
     padding: 10px;
-    border: 1px solid #cccccc;
+    background-color: var(--panel-bg-2);
+    color: var(--texto);
+    border: 1px solid #555;
     border-radius: 6px;
     font-size: 14px;
+    transition: border 0.3s;
 }
 
 .campo input:focus {
     outline: none;
-    border-color: #ed13d7;
+    border-color: var(--neon-green);
+    box-shadow: 0 0 5px rgba(105, 240, 174, 0.3);
 }
 
-.mensaje-error {
-    color: #dc2626;
+.mensaje-error,
+.login-container .mensaje-error {
+    color: var(--danger-red);
     font-size: 13px;
     margin-bottom: 10px;
     min-height: 16px;
@@ -68,17 +91,18 @@ body {
 button[type="submit"] {
     width: 100%;
     padding: 12px;
-    background-color: #ed13d7;
-    color: white;
+    background-color: var(--neon-pink);
+    color: var(--bg-dark);
     border: none;
     border-radius: 6px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 button[type="submit"]:hover {
-    background-color: #770845;
+    box-shadow: 0 0 12px var(--neon-pink);
 }
 
 @media (max-width: 480px) {
@@ -87,6 +111,3 @@ button[type="submit"]:hover {
         padding: 25px;
     }
 }
-
-/* El max-with: 480px se supone por lo que vi en youtube, se adapta al formato de la pantalla, onda Celu y Pc
-creo que se puede testear moviendo la ventana diagonal en la pagina */

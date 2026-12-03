@@ -1,158 +1,92 @@
 <!DOCTYPE html>
-<html lang="esp">
+<html lang="es">
 <head>
     <link rel="manifest" href="../manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NekoComputadorasNya - Café Neko Maid Uwu Nya</title>
+    <title>CyberCafeNeko:3 - NekoComputadoras</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/panel.css">
+    <link rel="stylesheet" href="../css/gestsesiones.css">
+    <link rel="stylesheet" href="../css/boykisser.css">
+    <link rel="stylesheet" href="../css/admin.css">
     <script defer src="../js/config.js"></script>
     <script defer src="../js/api.js"></script>
     <script defer src="../js/admin_computadores.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
-    <style>
-        :root {
-            --bg-dark: #121212;
-            --panel-bg: #1e1e1e;
-            --neon-pink: #ff80bf;
-            --neon-green: #69f0ae;
-            --danger-red: #ff5252;
-            --border-color: #333;
-        }
-        body {
-            background-color: var(--bg-dark);
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
-        nav {
-            background-color: var(--panel-bg);
-            padding: 15px 25px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            border: 1px solid var(--border-color);
-            display: flex;
-            gap: 25px;
-            flex-wrap: wrap;
-            box-shadow: 0 4px 15px rgba(255, 128, 191, 0.1);
-        }
-        nav a {
-            color: var(--neon-pink);
-            text-decoration: none;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease;
-        }
-        nav a:hover {
-            color: #fff;
-            text-shadow: 0 0 8px var(--neon-pink);
-        }
-        h1 { color: var(--neon-pink); margin-top: 0; }
-        p.subtitle { color: #aaa; margin-bottom: 25px; }
-        .contenedor-tabla {
-            background-color: var(--panel-bg);
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        th, td {
-            border: 1px solid var(--border-color);
-            padding: 15px 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #2a2a2a;
-            color: var(--neon-pink);
-            font-weight: 600;
-        }
-        tr:hover { background-color: #252525; }
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            margin-right: 5px;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-liberar { background-color: var(--neon-pink); color: var(--bg-dark); }
-        .btn-liberar:hover { box-shadow: 0 0 10px var(--neon-pink); }
-        .btn-editar { background-color: #555; color: white; }
-        .btn-editar:hover { background-color: #777; }
-        .estado-ocupado { color: var(--danger-red); font-weight: bold; }
-        .estado-disponible { color: var(--neon-green); font-weight: bold; }
-        .btn-peligro { background-color: var(--danger-red); color: white; }
-        .form-pc { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px; }
-        .form-pc label { display: block; color: #ddd; font-size: 0.9em; margin-bottom: 6px; }
-        .form-pc input { padding: 10px; background-color: #2a2a2a; color: white; border: 1px solid #555; border-radius: 6px; }
-        .aviso-error { color: var(--danger-red); }
-        .aviso-ok { color: var(--neon-green); }
-    </style>
 </head>
 <body>
-    <nav>
-        <a href="inicio_admin.html">Panel del NekoAdmin</a>
-        <a href="gestion_computadoras.html">Gestión de Nekocomputadoras</a>
-        <a href="gestion_cuentas.html">Gestión de Nekocuentas</a>
-        <a href="../index.html">Neko volver UnU</a>
-        <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
-    </nav>
-    <h1>Gestión de NekocomputadorasNya (Cyber)</h1>
-    <p class="subtitle">Monitoreo en tiempo real de los módulos del café.</p>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2 class="sidebar-titulo">CyberCafeNeko:3</h2>
+            <nav>
+                <a href="inicio_admin.html">Panel del NekoAdmin</a>
+                <a href="gestion_computadoras.html" class="activo">Gestión de NekoComputadoras</a>
+                <a href="gestion_cuentas.html">Gestión de NekoCuentas</a>
+                <a href="../index.html">Neko volver UnU</a>
+            </nav>
+            <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
+        </aside>
 
-    <div class="contenedor-tabla" x-data="gestionPCs">
-        <form class="form-pc" @submit.prevent="crear()" novalidate>
-            <div>
-                <label for="numero">N° de equipo</label>
-                <input type="number" id="numero" x-model="nuevoNumero" min="1" placeholder="Ej: 7" required>
-            </div>
-            <div>
-                <label for="precio">Precio por hora</label>
-                <input type="number" id="precio" x-model="nuevoPrecio" min="0" required>
-            </div>
-            <button type="submit" class="btn btn-liberar">Agregar NekoEquipo</button>
-        </form>
-        <p class="aviso-error" x-show="error" x-text="error"></p>
-        <p class="aviso-ok" x-show="mensaje" x-text="mensaje"></p>
+        <main class="contenido" x-data="gestionPCs">
+            <h1>Gestión de NekoComputadoras</h1>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID del Nekoequipo</th>
-                    <th>Nekoestado</th>
-                    <th>Nekousuario Actual</th>
-                    <th>Nekotiempo Transcurrido</th>
-                    <th>Precio / hora</th>
-                    <th>Nekoacciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <template x-for="pc in computadoras" :key="pc._id">
-                    <tr>
-                        <td x-text="formato.pc(pc)"></td>
-                        <td :class="'estado-' + pc.estado" x-text="pc.estado === 'ocupado' ? 'Ocupado' : 'Disponible'"></td>
-                        <td x-text="usuarioActual(pc)"></td>
-                        <td x-text="tiempo(pc)"></td>
-                        <td x-text="formato.dinero(pc.precioPorHora)"></td>
-                        <td>
-                            <button class="btn btn-editar" @click="editar(pc)">Editar</button>
-                            <button x-show="pc.estado === 'ocupado'" class="btn btn-liberar" @click="liberar(pc)">Liberar PC</button>
-                            <button x-show="pc.estado === 'disponible'" class="btn btn-peligro" @click="eliminar(pc)">Eliminar</button>
-                        </td>
-                    </tr>
-                </template>
-            </tbody>
-        </table>
+            <div class="card ancha">
+                <h2>Agregar NekoEquipo</h2>
+                <form @submit.prevent="crear()" novalidate>
+                    <div class="fila-form">
+                        <div class="campo">
+                            <label for="numero">N° de equipo:</label>
+                            <input type="number" id="numero" x-model="nuevoNumero" min="1" placeholder="Ej: 7">
+                        </div>
+                        <div class="campo">
+                            <label for="precio">Precio por hora:</label>
+                            <input type="number" id="precio" x-model="nuevoPrecio" min="0">
+                        </div>
+                    </div>
+                    <p class="mensaje-error" x-show="error" x-text="error"></p>
+                    <p class="mensaje-ok" x-show="mensaje" x-text="mensaje"></p>
+                    <button type="submit">Agregar NekoEquipo</button>
+                </form>
+            </div>
+
+            <div class="card ancha">
+                <h2>NekoEquipos del café</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Equipo</th>
+                            <th>Estado</th>
+                            <th>Cliente actual</th>
+                            <th>Tiempo</th>
+                            <th>Precio / hora</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="pc in computadoras" :key="pc._id">
+                            <tr>
+                                <td x-text="formato.pc(pc)"></td>
+                                <td>
+                                    <span class="indicador-estado" :class="'estado-' + pc.estado"
+                                          x-text="pc.estado === 'ocupado' ? 'Ocupado' : 'Disponible'"></span>
+                                </td>
+                                <td x-text="usuarioActual(pc)"></td>
+                                <td x-text="tiempo(pc)"></td>
+                                <td x-text="formato.dinero(pc.precioPorHora)"></td>
+                                <td>
+                                    <button type="button" @click="editar(pc)">Editar</button>
+                                    <button type="button" class="btn-secundario" x-show="pc.estado === 'ocupado'" @click="liberar(pc)">Liberar PC</button>
+                                    <button type="button" class="btn-peligro" x-show="pc.estado === 'disponible'" @click="eliminar(pc)">Eliminar</button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+                <p x-show="computadoras.length === 0">No hay equipos registrados.</p>
+            </div>
+        </main>
     </div>
-
     <script>
     if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

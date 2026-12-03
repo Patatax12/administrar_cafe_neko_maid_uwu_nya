@@ -4,184 +4,91 @@
     <link rel="manifest" href="../manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NekoCuentas - Café Neko Maid Uwu Nya</title>
+    <title>CyberCafeNeko:3 - NekoCuentas</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/panel.css">
+    <link rel="stylesheet" href="../css/gestsesiones.css">
+    <link rel="stylesheet" href="../css/boykisser.css">
+    <link rel="stylesheet" href="../css/admin.css">
     <script defer src="../js/config.js"></script>
     <script defer src="../js/api.js"></script>
     <script defer src="../js/admin_cuentas.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
-    <style>
-        :root {
-            --bg-dark: #121212;
-            --panel-bg: #1e1e1e;
-            --neon-pink: #ff80bf;
-            --neon-green: #69f0ae;
-            --danger-red: #ff5252;
-            --border-color: #333;
-        }
-        body {
-            background-color: var(--bg-dark);
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
-        nav {
-            background-color: var(--panel-bg);
-            padding: 15px 25px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            border: 1px solid var(--border-color);
-            display: flex;
-            gap: 25px;
-            flex-wrap: wrap;
-            box-shadow: 0 4px 15px rgba(255, 128, 191, 0.1);
-        }
-        nav a {
-            color: var(--neon-pink);
-            text-decoration: none;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease;
-        }
-        nav a:hover {
-            color: #fff;
-            text-shadow: 0 0 8px var(--neon-pink);
-        }
-        h1 { color: var(--neon-pink); margin-top: 0; }
-        p.subtitle { color: #aaa; margin-bottom: 25px; }
-        .contenedor {
-            display: flex;
-            gap: 25px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-        .columna {
-            flex: 1;
-            min-width: 320px;
-            background-color: var(--panel-bg);
-            padding: 25px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            overflow: hidden;
-            border-radius: 8px;
-        }
-        th, td {
-            border: 1px solid var(--border-color);
-            padding: 15px 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #2a2a2a;
-            color: var(--neon-pink);
-            font-weight: 600;
-        }
-        tr:hover { background-color: #252525; }
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-peligro { background-color: var(--danger-red); color: white; }
-        .btn-peligro:hover { box-shadow: 0 0 10px var(--danger-red); }
-        .btn-desbloquear { background-color: #555; color: white; }
-        .btn-desbloquear:hover { background-color: #777; }
-        .btn-guardar {
-            background-color: var(--neon-green);
-            color: var(--bg-dark);
-            width: 100%;
-            padding: 12px;
-            margin-top: 15px;
-            font-size: 1.1em;
-        }
-        .btn-guardar:hover { box-shadow: 0 0 12px var(--neon-green); }
-        .aviso-error { color: var(--danger-red); }
-        .aviso-ok { color: var(--neon-green); }
-        label { display: block; margin-top: 15px; color: #ddd; font-size: 0.9em;}
-        input, select {
-            width: 100%;
-            padding: 12px;
-            margin-top: 8px;
-            background-color: #2a2a2a;
-            color: white;
-            border: 1px solid #555;
-            border-radius: 6px;
-            box-sizing: border-box;
-            transition: border 0.3s;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--neon-green);
-            box-shadow: 0 0 5px rgba(105, 240, 174, 0.3);
-        }
-    </style>
 </head>
 <body>
-    <nav>
-        <a href="inicio_admin.html">Panel del NekoAdmin</a>
-        <a href="gestion_computadoras.html">Gestión de NekoComputadoras</a>
-        <a href="gestion_cuentas.html">Gestión de NekoCuentas</a>
-        <a href="../index.html">Neko volver UnU</a>
-        <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
-    </nav>
-    <h1>Gestion de las NekoCuentas</h1>
-    <p class="subtitle">Administra las cuentas del staff del cyber (administradores y encargados).</p>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2 class="sidebar-titulo">CyberCafeNeko:3</h2>
+            <nav>
+                <a href="inicio_admin.html">Panel del NekoAdmin</a>
+                <a href="gestion_computadoras.html">Gestión de NekoComputadoras</a>
+                <a href="gestion_cuentas.html" class="activo">Gestión de NekoCuentas</a>
+                <a href="../index.html">Neko volver UnU</a>
+            </nav>
+            <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
+        </aside>
 
-    <div class="contenedor" x-data="gestionCuentas">
-        <div class="columna">
-            <h2>NekoUsuarios Registrados</h2>
-            <input type="text" x-model="busqueda" placeholder="Filtrar usuario por nombre" aria-label="Buscar usuario por nombre" />
-            <table>
-                <thead>
-                    <tr>
-                        <th>NekoUsuario</th>
-                        <th>NekoRol</th>
-                        <th>Creada</th>
-                        <th>NekoAcción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <template x-for="u in filtrados()" :key="u._id">
+        <main class="contenido" x-data="gestionCuentas">
+            <h1>Gestión de NekoCuentas</h1>
+            <p>Administra las cuentas del staff del cyber (administradores y encargados).</p>
+
+            <div class="card ancha">
+                <h2 x-text="editandoId ? 'Editar NekoCuenta' : 'Crear nueva NekoCuenta'"></h2>
+                <form @submit.prevent="guardar()" novalidate>
+                    <div class="fila-form">
+                        <div class="campo">
+                            <label for="nombre">Nombre del NekoUsuario:</label>
+                            <input type="text" id="nombre" x-model="nombreUsuario" placeholder="Ej: nekouser99">
+                        </div>
+                        <div class="campo">
+                            <label for="contrasena">Contraseña<span x-show="editandoId"> (vacío = no cambiar)</span>:</label>
+                            <input type="password" id="contrasena" x-model="contrasena" placeholder="Mínimo 4 caracteres">
+                        </div>
+                        <div class="campo">
+                            <label for="rol">NekoRol:</label>
+                            <select id="rol" x-model="rol">
+                                <option value="encargado">NekoEncargado</option>
+                                <option value="admin">NekoAdmin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="mensaje-error" x-show="error" x-text="error"></p>
+                    <p class="mensaje-ok" x-show="mensaje" x-text="mensaje"></p>
+                    <button type="submit" x-text="editandoId ? 'Guardar cambios' : 'Registrar NekoUsuario'"></button>
+                    <button type="button" class="btn-secundario" x-show="editandoId" @click="cancelar()">Cancelar</button>
+                </form>
+            </div>
+
+            <div class="card ancha">
+                <h2>NekoUsuarios registrados</h2>
+                <div class="campo">
+                    <input type="text" x-model="busqueda" placeholder="Filtrar usuario por nombre" aria-label="Buscar usuario por nombre">
+                </div>
+                <table>
+                    <thead>
                         <tr>
-                            <td x-text="u.nombreUsuario + (esYo(u) ? ' (tú)' : '')"></td>
-                            <td x-text="textoRol(u.rol)"></td>
-                            <td x-text="formato.fecha(u.createdAt)"></td>
-                            <td>
-                                <button class="btn btn-desbloquear" @click="editar(u)">Editar</button>
-                                <button class="btn btn-peligro" x-show="!esYo(u)" @click="eliminar(u)">Eliminar</button>
-                            </td>
+                            <th>NekoUsuario</th>
+                            <th>NekoRol</th>
+                            <th>Creada</th>
+                            <th>Acciones</th>
                         </tr>
-                    </template>
-                </tbody>
-            </table>
-        </div>
-        <div class="columna">
-            <h2 x-text="editandoId ? 'Editar NekoCuenta' : 'Crear Nueva NekoCuenta'"></h2>
-            <form @submit.prevent="guardar()" novalidate>
-                <label for="nombre">Nombre del NekoUsuario:</label>
-                <input type="text" id="nombre" x-model="nombreUsuario" placeholder="Ej: nekouser99">
-                <label for="contrasena">Contraseña<span x-show="editandoId"> (vacío = no cambiar)</span>:</label>
-                <input type="password" id="contrasena" x-model="contrasena" placeholder="Mínimo 4 caracteres">
-                <label for="rol">NekoRol en el sistema:</label>
-                <select id="rol" x-model="rol">
-                    <option value="encargado">NekoEncargado</option>
-                    <option value="admin">NekoAdmin</option>
-                </select>
-                <p class="aviso-error" x-show="error" x-text="error"></p>
-                <p class="aviso-ok" x-show="mensaje" x-text="mensaje"></p>
-                <button type="submit" class="btn btn-guardar" x-text="editandoId ? 'Guardar cambios' : 'Registrar NekoUsuario'"></button>
-                <button type="button" class="btn btn-desbloquear" x-show="editandoId" @click="cancelar()" style="width:100%; margin-top:10px;">Cancelar</button>
-            </form>
-        </div>
+                    </thead>
+                    <tbody>
+                        <template x-for="u in filtrados()" :key="u._id">
+                            <tr>
+                                <td x-text="u.nombreUsuario + (esYo(u) ? ' (tú)' : '')"></td>
+                                <td x-text="textoRol(u.rol)"></td>
+                                <td x-text="formato.fecha(u.createdAt)"></td>
+                                <td>
+                                    <button type="button" @click="editar(u)">Editar</button>
+                                    <button type="button" class="btn-peligro" x-show="!esYo(u)" @click="eliminar(u)">Eliminar</button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </main>
     </div>
     <script>
     if ('serviceWorker' in navigator) {

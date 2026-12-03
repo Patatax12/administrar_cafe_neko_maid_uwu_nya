@@ -1,14 +1,18 @@
+/* =========================================================
+   Tema NekoNeón — tarjetas de formulario, tablas y boleta
+   ========================================================= */
 .card {
-    background-color: #ffffff;
+    background-color: var(--panel-bg);
     padding: 25px;
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     margin: 0 0 20px 0;
     max-width: 800px;
 }
 
 .card h2 {
-    color: #a00e88;
+    color: var(--neon-pink);
     margin: 0 0 15px 0;
     text-align: left;
 }
@@ -16,17 +20,24 @@
 .campo select {
     width: 100%;
     padding: 10px;
-    border: 1px solid #cccccc;
+    background-color: var(--panel-bg-2);
+    color: var(--texto);
+    border: 1px solid #555;
     border-radius: 6px;
     font-size: 14px;
+}
+
+.campo select:focus {
+    outline: none;
+    border-color: var(--neon-green);
 }
 
 button,
 .card button[type="submit"] {
     width: auto;
     padding: 10px 15px;
-    background-color: #be2899;
-    color: white;
+    background-color: var(--neon-pink);
+    color: var(--bg-dark);
     border: none;
     border-radius: 6px;
     font-size: 14px;
@@ -34,43 +45,50 @@ button,
     cursor: pointer;
     margin-top: 5px;
     margin-right: 5px;
+    transition: all 0.3s ease;
 }
 
 button:hover,
 .card button[type="submit"]:hover {
-    background-color: #461349;
+    box-shadow: 0 0 10px var(--neon-pink);
+    transform: translateY(-2px);
 }
-
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
+    border-radius: 8px;
+    overflow: hidden;
 }
 
 th, td {
     padding: 12px 15px;
     text-align: left;
-    border-bottom: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 th {
-    background-color: #e2e8f0;
-    color: #333333;
+    background-color: var(--panel-bg-2);
+    color: var(--neon-pink);
     font-size: 13px;
 }
 
 td {
-    color: #333333;
+    color: var(--texto);
+}
+
+tr:hover td {
+    background-color: #252525;
 }
 
 pre {
-    background-color: #f8f9fa;
+    background-color: var(--panel-bg-2);
     padding: 15px;
-    border-radius: 5px;
+    border-radius: 6px;
     max-width: 400px;
     margin: 10px 0 0 0;
     text-align: left;
-    color: #1e293b;
-    border: 1px dashed #be2899;
+    color: var(--neon-green);
+    border: 1px dashed var(--neon-pink);
 }

@@ -1,3 +1,6 @@
+/* =========================================================
+   Tema NekoNeón — layout con menú lateral, tarjetas y mapa
+   ========================================================= */
 .layout {
     display: flex;
     min-height: 100vh;
@@ -5,8 +8,9 @@
 
 .sidebar {
     width: 220px;
-    background-color: #581d82;
-    color: white;
+    background-color: var(--panel-bg);
+    border-right: 1px solid var(--border-color);
+    color: var(--texto);
     padding: 25px 15px;
     display: flex;
     flex-direction: column;
@@ -14,7 +18,11 @@
 }
 
 .sidebar-titulo {
+    font-size: 20px;
+    overflow-wrap: anywhere;
     margin-bottom: 30px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 8px rgba(255, 128, 191, 0.5);
 }
 
 .sidebar nav {
@@ -25,43 +33,80 @@
 }
 
 .sidebar nav a {
-    color: #cbd5e1;
+    color: var(--neon-pink);
     text-decoration: none;
+    font-weight: 600;
     padding: 10px 12px;
     border-radius: 6px;
+    transition: all 0.3s ease;
 }
 
 .sidebar nav a:hover {
-    background-color: #461349;
+    color: #fff;
+    text-shadow: 0 0 8px var(--neon-pink);
+    background-color: var(--panel-bg-2);
 }
 
 .sidebar nav a.activo {
-    background-color: #be2899;
-    color: white;
-    font-weight: bold;
+    background-color: var(--neon-pink);
+    color: var(--bg-dark);
+    text-shadow: none;
 }
 
 .cerrar-sesion {
-    color: #f87171;
+    color: var(--danger-red);
     text-decoration: none;
+    font-weight: 600;
     padding: 10px 12px;
+}
+
+.cerrar-sesion:hover {
+    text-shadow: 0 0 8px var(--danger-red);
 }
 
 .contenido {
     flex-grow: 1;
     padding: 30px 40px;
-    background-color: #b5b5b9;
-    color: #a00e88;
+    background-color: var(--bg-dark);
+    color: var(--texto);
 }
 
 .contenido h1 {
+    color: var(--neon-pink);
     margin-bottom: 20px;
 }
 
 .contenido h2 {
+    color: var(--neon-pink);
     margin: 25px 0 12px;
 }
 
+/* Botones y selects genéricos (para páginas que no cargan gestsesiones.css) */
+.contenido button {
+    padding: 8px 16px;
+    background-color: var(--neon-pink);
+    color: var(--bg-dark);
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px 5px 5px 0;
+    transition: all 0.3s ease;
+}
+
+.contenido button:hover {
+    box-shadow: 0 0 10px var(--neon-pink);
+}
+
+.contenido select {
+    padding: 10px;
+    background-color: var(--panel-bg-2);
+    color: var(--texto);
+    border: 1px solid #555;
+    border-radius: 6px;
+}
+
+/* Tarjetas de resumen */
 .tarjetas-resumen {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -69,28 +114,36 @@
 }
 
 .tarjeta {
-    background-color: rgb(255, 255, 255);
+    background-color: var(--panel-bg);
     padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarjeta:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(255, 128, 191, 0.15);
 }
 
 .tarjeta-etiqueta {
     font-size: 13px;
-    color: #c86ce2;
+    color: #cccccc;
     margin-bottom: 8px;
 }
 
 .tarjeta-valor {
-    font-size: 26px;
+    font-size: 28px;
     font-weight: bold;
-    color: #d549e2;
+    color: var(--neon-pink);
 }
 
+/* Tabla del inicio */
 .tabla-sesiones {
     width: 100%;
     border-collapse: collapse;
-    background-color: white;
+    background-color: var(--panel-bg);
     border-radius: 8px;
     overflow: hidden;
 }
@@ -99,41 +152,30 @@
 .tabla-sesiones td {
     text-align: left;
     padding: 12px 15px;
-    border-bottom: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .tabla-sesiones th {
-    background-color: #e2e8f0;
+    background-color: var(--panel-bg-2);
+    color: var(--neon-pink);
     font-size: 13px;
 }
 
-.boton-finalizar {
-    background-color: #0da6e7;
-    color: white;
-    border: none;
-    padding: 6px 14px;
-    border-radius: 5px;
-    cursor: pointer;
+.tabla-sesiones tr:hover {
+    background-color: #252525;
 }
-
-.boton-finalizar:hover {
-    background-color: #b91c1c;
-}
-
-
-/*----------------------------------------- Lo de arriba es lo del Inicio como encargado por si las moscas*/
-
 
 @media (max-width: 700px) {
     .layout {
-        flex-direction: column;      
+        flex-direction: column;
     }
 
     .sidebar {
         width: 100%;
     }
 
-    .tarjetas-resumen {
+    .tarjetas-resumen,
+    .grilla-equipos {
         grid-template-columns: 1fr;
     }
 
@@ -144,18 +186,22 @@
     }
 }
 
+/* Mapa de equipos */
 .grilla-equipos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(3, minmax(200px, 1fr));
     gap: 15px;
+    margin-top: 15px;
 }
 
 .tarjeta-equipo {
-    background-color: white;
-    border-radius: 8px;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
     padding: 16px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     cursor: default;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .tarjeta-equipo-header {
@@ -168,6 +214,7 @@
 .tarjeta-equipo-codigo {
     font-weight: bold;
     font-size: 16px;
+    color: var(--neon-pink);
 }
 
 .tarjeta-equipo-nombre {
@@ -176,7 +223,7 @@
 
 .tarjeta-equipo-ubicacion {
     font-size: 13px;
-    color: #64748b;
+    color: var(--texto-suave);
 }
 
 .indicador-estado {
@@ -184,23 +231,25 @@
     font-weight: bold;
     padding: 3px 8px;
     border-radius: 20px;
-    color: white;
+    color: var(--bg-dark);
 }
 
 .estado-disponible {
-    background-color: #16a34a;
+    background-color: var(--neon-green);
 }
 
 .estado-ocupado {
-    background-color: #dc2626;
+    background-color: var(--danger-red);
+    color: #fff;
 }
 
 .estado-reservado {
-    background-color: #d97706;
+    background-color: #ffb74d;
 }
 
 .estado-fuera-de-servicio {
-    background-color: #64748b;
+    background-color: #777;
+    color: #fff;
 }
 
 .tarjeta-equipo:has(.estado-disponible),
@@ -210,6 +259,6 @@
 
 .tarjeta-equipo:has(.estado-disponible):hover,
 .tarjeta-equipo:has(.estado-ocupado):hover {
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(255, 128, 191, 0.2);
 }
-/*el boy kisser*/

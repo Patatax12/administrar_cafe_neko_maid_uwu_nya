@@ -1,115 +1,58 @@
 <!DOCTYPE html>
-<html lang="esp">
+<html lang="es">
 <head>
     <link rel="manifest" href="../manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inicio Deidad admin - Café Neko Maid Uwu Nya</title>
+    <title>CyberCafeNeko:3 - Panel NekoAdmin</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/panel.css">
+    <link rel="stylesheet" href="../css/gestsesiones.css">
+    <link rel="stylesheet" href="../css/boykisser.css">
+    <link rel="stylesheet" href="../css/admin.css">
     <script defer src="../js/config.js"></script>
     <script defer src="../js/api.js"></script>
     <script defer src="../js/admin_inicio.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
-    <style>
-        :root {
-            --bg-dark: #121212;
-            --panel-bg: #1e1e1e;
-            --neon-pink: #ff80bf;
-            --neon-green: #69f0ae;
-            --danger-red: #ff5252;
-            --border-color: #333;
-        }
-        body {
-            background-color: var(--bg-dark);
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
-        nav {
-            background-color: var(--panel-bg);
-            padding: 15px 25px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            border: 1px solid var(--border-color);
-            display: flex;
-            gap: 25px;
-            flex-wrap: wrap;
-            box-shadow: 0 4px 15px rgba(255, 128, 191, 0.1);
-        }
-        nav a {
-            color: var(--neon-pink);
-            text-decoration: none;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease;
-        }
-        nav a:hover {
-            color: #fff;
-            text-shadow: 0 0 8px var(--neon-pink);
-        }
-        h1 { color: var(--neon-pink); margin-top: 0; }
-        p.subtitle { color: #aaa; margin-bottom: 25px; }
-        .panel-resumen {
-            display: flex;
-            gap: 25px;
-            text-align: center;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-        .tarjeta {
-            background-color: var(--panel-bg);
-            padding: 30px 20px;
-            border-radius: 12px;
-            flex: 1;
-            min-width: 200px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .tarjeta:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(255, 128, 191, 0.15);
-        }
-        .tarjeta h2 {
-            margin: 0;
-            color: var(--neon-pink);
-            font-size: 2.8em;
-        }
-        .tarjeta p {
-            margin: 10px 0 0;
-            color: #ccc;
-            font-weight: 600;
-        }
-    </style>
 </head>
 <body>
-    <nav>
-        <a href="inicio_admin.html">Panel del NekoAdmin</a>
-        <a href="gestion_computadoras.html">Gestión de NekoComputadoras</a>
-        <a href="gestion_cuentas.html">Gestión de NekoCuentas</a>
-        <a href="../index.html">Neko volver UnU</a>
-        <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
-    </nav>
-    <h1>Panel del NekoAdministrador</h1>
-    <p class="subtitle">Bienvenido al papusistema (menú superior para administrar los recursos del café)</p>
-<div class="panel-resumen" x-data="panelAdmin">
-    <div class="tarjeta">
-        <h2 x-text="disponibles"></h2>
-        <p>Nekoequipos Disponibles</p>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2 class="sidebar-titulo">CyberCafeNeko:3</h2>
+            <nav>
+                <a href="inicio_admin.html" class="activo">Panel del NekoAdmin</a>
+                <a href="gestion_computadoras.html">Gestión de NekoComputadoras</a>
+                <a href="gestion_cuentas.html">Gestión de NekoCuentas</a>
+                <a href="../index.html">Neko volver UnU</a>
+            </nav>
+            <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
+        </aside>
+
+        <main class="contenido" x-data="panelAdmin">
+            <h1>Panel del NekoAdministrador</h1>
+            <p>Bienvenido al papusistema (usa el menú lateral para administrar los recursos del café).</p>
+
+            <h2>Resumen</h2>
+            <div class="tarjetas-resumen cuatro">
+                <div class="tarjeta">
+                    <p class="tarjeta-etiqueta">Nekoequipos disponibles</p>
+                    <p class="tarjeta-valor" x-text="disponibles"></p>
+                </div>
+                <div class="tarjeta">
+                    <p class="tarjeta-etiqueta">Nekoequipos ocupados</p>
+                    <p class="tarjeta-valor" x-text="ocupados"></p>
+                </div>
+                <div class="tarjeta">
+                    <p class="tarjeta-etiqueta">Nekocuentas registradas</p>
+                    <p class="tarjeta-valor" x-text="cuentas"></p>
+                </div>
+                <div class="tarjeta">
+                    <p class="tarjeta-etiqueta">Nekoestado del servidor</p>
+                    <p class="tarjeta-valor" :class="servidorOnline ? 'texto-online' : 'texto-offline'" x-text="textoServidor()"></p>
+                </div>
+            </div>
+        </main>
     </div>
-    <div class="tarjeta">
-        <h2 x-text="ocupados"></h2>
-        <p>Nekoequipos Ocupados</p>
-    </div>
-    <div class="tarjeta">
-        <h2 x-text="cuentas"></h2>
-        <p>Nekocuentas Registradas</p>
-    </div>
-    <div class="tarjeta">
-        <h2 :style="'color: ' + (servidorOnline ? 'var(--neon-green)' : 'var(--danger-red)')" x-text="textoServidor()"></h2>
-        <p>Nekoestado del Servidor</p>
-    </div>
-</div>
     <script>
     if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

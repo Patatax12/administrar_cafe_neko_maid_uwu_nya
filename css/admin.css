@@ -1,0 +1,65 @@
+/* Complementos para las páginas de administración (tema NekoNeón) */
+
+.tarjetas-resumen.cuatro {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.card.ancha {
+    max-width: 1000px;
+}
+
+.fila-form {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.fila-form .campo {
+    flex: 1;
+    min-width: 160px;
+}
+
+.btn-peligro {
+    background-color: var(--danger-red) !important;
+    color: #fff !important;
+}
+
+.btn-peligro:hover {
+    box-shadow: 0 0 10px var(--danger-red) !important;
+}
+
+.btn-secundario {
+    background-color: #555 !important;
+    color: #fff !important;
+}
+
+.btn-secundario:hover {
+    background-color: #777 !important;
+    box-shadow: none !important;
+}
+
+.mensaje-ok {
+    color: var(--neon-green);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.texto-online {
+    color: var(--neon-green) !important;
+    text-shadow: 0 0 8px rgba(105, 240, 174, 0.5);
+}
+
+.texto-offline {
+    color: var(--danger-red) !important;
+}
+
+.contenido > p {
+    color: var(--texto-suave);
+    margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+    .tarjetas-resumen.cuatro {
+        grid-template-columns: 1fr;
+    }
+}
