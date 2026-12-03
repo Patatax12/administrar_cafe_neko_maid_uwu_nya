@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inicio Deidad admin - Café Neko Maid Uwu Nya</title>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="../js/config.js"></script>
+    <script defer src="../js/api.js"></script>
+    <script defer src="../js/admin_inicio.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
     <style>
         :root {
             --bg-dark: #121212;
@@ -85,27 +88,28 @@
         <a href="gestion_computadoras.html">Gestión de NekoComputadoras</a>
         <a href="gestion_cuentas.html">Gestión de NekoCuentas</a>
         <a href="../index.html">Neko volver UnU</a>
+        <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
     </nav>
     <h1>Panel del NekoAdministrador</h1>
     <p class="subtitle">Bienvenido al papusistema (menú superior para administrar los recursos del café)</p>
-    <div class="panel-resumen">
-        <div class="tarjeta">
-            <h2>1</h2>
-            <p>Nekoequipos Disponibles</p>
-        </div>
-        <div class="tarjeta">
-            <h2>0</h2>
-            <p>En Mantenimiento</p>
-        </div>
-        <div class="tarjeta">
-            <h2>3</h2>
-            <p>Nekocuentas Registradas</p>
-        </div>
-        <div class="tarjeta">
-            <h2 style="color: var(--neon-green);">Online</h2>
-            <p>Nekoestado del Servidor</p>
-        </div>
+<div class="panel-resumen" x-data="panelAdmin">
+    <div class="tarjeta">
+        <h2 x-text="disponibles"></h2>
+        <p>Nekoequipos Disponibles</p>
     </div>
+    <div class="tarjeta">
+        <h2 x-text="ocupados"></h2>
+        <p>Nekoequipos Ocupados</p>
+    </div>
+    <div class="tarjeta">
+        <h2 x-text="cuentas"></h2>
+        <p>Nekocuentas Registradas</p>
+    </div>
+    <div class="tarjeta">
+        <h2 :style="'color: ' + (servidorOnline ? 'var(--neon-green)' : 'var(--danger-red)')" x-text="textoServidor()"></h2>
+        <p>Nekoestado del Servidor</p>
+    </div>
+</div>
     <script>
     if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
