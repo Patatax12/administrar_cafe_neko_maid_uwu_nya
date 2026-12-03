@@ -6,7 +6,10 @@
     <title>CyberCafeNeko:3 - Mapa de Equipos</title>
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/panel.css">
-    <script src="../js/mapaequipos.js" defer></script>
+    <link rel="stylesheet" href="../css/boykisser.css">
+    <script defer src="../js/config.js"></script>
+    <script defer src="../js/api.js"></script>
+    <script defer src="../js/mapaequipos.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
 <body>
@@ -20,7 +23,6 @@
                 <a href="sesion.html">Registro de Sesión</a>
                 <a href="historial.html">Historial de NekoSesiones</a>
                 <a href="inicio_admin.html">Admin meow >:3</a>
-                <link rel="stylesheet" href="../css/boykisser.css">
             </nav>
             <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
         </aside>
@@ -31,32 +33,37 @@
             <button @click="filtro = ''">Todos</button>
             <button @click="filtro = 'disponible'">Disponible</button>
             <button @click="filtro = 'ocupado'">Ocupado</button>
-            <button @click="filtro = 'reservado'">Reservado</button>
-            <button @click="filtro = 'fuera de servicio'">Fuera de servicio</button>
+
+            <p class="mensaje-error" x-show="error" x-text="error"></p>
 
             <template x-if="equipoElegido">
                 <div>
-                    <p>Iniciar sesión en <span x-text="equipoElegido.codigo"></span></p>
+                    <p>Iniciar sesión en <span x-text="formato.pc(equipoElegido)"></span></p>
                     <select x-model="clienteElegido">
                         <option value="">Elige un cliente</option>
-                        <template x-for="c in clientes">
-                            <option x-text="c"></option>
+                        <template x-for="c in clientes" :key="c._id">
+                            <option :value="c._id" x-text="c.nombre"></option>
                         </template>
                     </select>
-                    <p x-text="error"></p>
                     <button @click="iniciarSesion()">Iniciar</button>
                     <button @click="cancelar()">Cancelar</button>
                 </div>
             </template>
 
             <div class="grilla-equipos">
-                <template x-for="pc in visibles()">
+                <template x-for="pc in visibles()" :key="pc._id">
                     <div class="tarjeta-equipo" @click="clickEquipo(pc)">
                         <div class="tarjeta-equipo-header">
-                            <span class="tarjeta-equipo-codigo" x-text="pc.codigo"></span>
+                            <span class="tarjeta-equipo-codigo" x-text="formato.pc(pc)"></span>
                             <span class="indicador-estado" :class="claseEstado(pc.estado)" x-text="textoEstado(pc.estado)"></span>
                         </div>
-                        <p class="tarjeta-equipo-nombre" x-text="pc.nombre"></p>
-                        <p class="tarjeta-equipo-ubicacion" x-text="pc.ubicacion"></p>
+                        <p class="tarjeta-equipo-nombre" x-text="'Estación ' + pc.numero"></p>
+                        <p class="tarjeta-equipo-ubicacion" x-text="detalle(pc)"></p>
                     </div>
-                    
+                </template>
+            </div>
+            <p x-show="visibles().length === 0">No hay equipos con ese estado.</p>
+        </main>
+    </div>
+</body>
+</html>
