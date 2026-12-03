@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NekoCuentas - Café Neko Maid Uwu Nya</title>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="../js/config.js"></script>
+    <script defer src="../js/api.js"></script>
+    <script defer src="../js/admin_cuentas.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
     <style>
         :root {
             --bg-dark: #121212;
@@ -101,6 +104,8 @@
             font-size: 1.1em;
         }
         .btn-guardar:hover { box-shadow: 0 0 12px var(--neon-green); }
+        .aviso-error { color: var(--danger-red); }
+        .aviso-ok { color: var(--neon-green); }
         label { display: block; margin-top: 15px; color: #ddd; font-size: 0.9em;}
         input, select {
             width: 100%;
@@ -126,42 +131,33 @@
         <a href="gestion_computadoras.html">Gestión de NekoComputadoras</a>
         <a href="gestion_cuentas.html">Gestión de NekoCuentas</a>
         <a href="../index.html">Neko volver UnU</a>
+        <a href="login.html" class="cerrar-sesion">Cerrar sesión</a>
     </nav>
     <h1>Gestion de las NekoCuentas</h1>
-    <p class="subtitle">Administra los perfiles de los clientes y el staff del cyber.</p>
+    <p class="subtitle">Administra las cuentas del staff del cyber (administradores y encargados).</p>
 
-    <div class="contenedor" x-data="{
-    busqueda: '',
-    usuarios: [
-        { nombre: 'Ariel', rol: 'NekoAdmin', estado: 'Activo', color: 'var(--neon-green)' },
-        { nombre: 'Santiago', rol: 'Cliente', estado: 'Activo', color: 'var(--neon-green)' },
-        { nombre: 'Gabriel', rol: 'Cliente', estado: 'Suspendido', color: 'var(--danger-red)' },
-        { nombre: 'Benjamín', rol: 'Cliente', estado: 'Activo', color: 'var(--neon-green)' }
-    ]
-}">
+    <div class="contenedor" x-data="gestionCuentas">
         <div class="columna">
             <h2>NekoUsuarios Registrados</h2>
-            <div class="buscador-container">
             <input type="text" x-model="busqueda" placeholder="Filtrar usuario por nombre" aria-label="Buscar usuario por nombre" />
-            </div>
             <table>
                 <thead>
                     <tr>
                         <th>NekoUsuario</th>
                         <th>NekoRol</th>
-                        <th>NekoEstado</th>
+                        <th>Creada</th>
                         <th>NekoAcción</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <template x-for="usuario in usuarios.filter(u => u.nombre.toLowerCase().includes(busqueda.toLowerCase()))">
+                    <template x-for="u in filtrados()" :key="u._id">
                         <tr>
-                            <td x-text="usuario.nombre"></td>
-                            <td x-text="usuario.rol"></td>
-                            <td :style="'color: ' + usuario.color" x-text="usuario.estado"></td>
+                            <td x-text="u.nombreUsuario + (esYo(u) ? ' (tú)' : '')"></td>
+                            <td x-text="textoRol(u.rol)"></td>
+                            <td x-text="formato.fecha(u.createdAt)"></td>
                             <td>
-                                <button x-show="usuario.estado === 'Activo'" class="btn btn-peligro" @click="usuario.estado = 'Suspendido'; usuario.color = 'var(--danger-red)'">Bloquear</button>
-                                <button x-show="usuario.estado === 'Suspendido'" class="btn btn-desbloquear" @click="usuario.estado = 'Activo'; usuario.color = 'var(--neon-green)'">Desbloquear</button>
+                                <button class="btn btn-desbloquear" @click="editar(u)">Editar</button>
+                                <button class="btn btn-peligro" x-show="!esYo(u)" @click="eliminar(u)">Eliminar</button>
                             </td>
                         </tr>
                     </template>
@@ -169,29 +165,21 @@
             </table>
         </div>
         <div class="columna">
-            <h2>Crear Nueva NekoCuenta</h2>
-            <form x-data="{ nuevoNombre: '', nuevoRol: 'cliente', nuevoSaldo: '' }"
-                  @submit.prevent="
-                      usuarios.push({
-                          nombre: nuevoNombre,
-                          rol: nuevoRol === 'admin' ? 'NekoAdmin' : 'Cliente',
-                          estado: 'Activo',
-                          color: 'var(--neon-green)'
-                      });
-                      nuevoNombre = '';
-                      nuevoSaldo = '';
-                      alert('¡NekoCuenta creada exitosamente uwu!');
-                  ">
+            <h2 x-text="editandoId ? 'Editar NekoCuenta' : 'Crear Nueva NekoCuenta'"></h2>
+            <form @submit.prevent="guardar()" novalidate>
                 <label for="nombre">Nombre del NekoUsuario:</label>
-                <input type="text" id="nombre" x-model="nuevoNombre" placeholder="Ej: NekoUser99" required minlength="3">
+                <input type="text" id="nombre" x-model="nombreUsuario" placeholder="Ej: nekouser99">
+                <label for="contrasena">Contraseña<span x-show="editandoId"> (vacío = no cambiar)</span>:</label>
+                <input type="password" id="contrasena" x-model="contrasena" placeholder="Mínimo 4 caracteres">
                 <label for="rol">NekoRol en el sistema:</label>
-                <select id="rol" x-model="nuevoRol">
-                    <option value="cliente">NekoCliente (Cyber)</option>
+                <select id="rol" x-model="rol">
+                    <option value="encargado">NekoEncargado</option>
                     <option value="admin">NekoAdmin</option>
                 </select>
-                <label for="saldo">Saldo inicial (NekoHoras):</label>
-                <input type="number" id="saldo" x-model="nuevoSaldo" placeholder="Ej: 2" required min="1">
-                <button type="submit" class="btn btn-guardar">Registrar NekoUsuario</button>
+                <p class="aviso-error" x-show="error" x-text="error"></p>
+                <p class="aviso-ok" x-show="mensaje" x-text="mensaje"></p>
+                <button type="submit" class="btn btn-guardar" x-text="editandoId ? 'Guardar cambios' : 'Registrar NekoUsuario'"></button>
+                <button type="button" class="btn btn-desbloquear" x-show="editandoId" @click="cancelar()" style="width:100%; margin-top:10px;">Cancelar</button>
             </form>
         </div>
     </div>
