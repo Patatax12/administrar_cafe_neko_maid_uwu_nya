@@ -8,26 +8,29 @@
     <link rel="stylesheet" href="../css/panel.css">
     <script defer src="../js/config.js"></script>
     <script defer src="../js/api.js"></script>
+    <script defer src="../js/login.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
 <body>
-     <div class="login-container">
+    <div class="login-container">
         <h1>CyberCafeNeko:3</h1>
         <p></p>
 
-<form id="form-login" novalidate>
-    <div class="campo">
-        <label for="usuario">Presentese :v</label>
-        <input type="text" id="usuario" name="usuario" placeholder="Presentate po loco" required>
-    </div>
+        <form id="form-login" x-data="loginApp" @submit.prevent="ingresar()" novalidate>
+            <div class="campo">
+                <label for="usuario">Presentese :v</label>
+                <input type="text" id="usuario" name="usuario" placeholder="Presentate po loco" x-model="usuario" required>
+            </div>
 
-    <div class="campo">
-        <label for="contrasena">Contra</label>
-        <input type="password" id="contrasena" name="contrasena" placeholder="Si... aqui." required>
-    </div>
+            <div class="campo">
+                <label for="contrasena">Contra</label>
+                <input type="password" id="contrasena" name="contrasena" placeholder="Si... aqui." x-model="contrasena" required>
+            </div>
 
-    <p class="mensaje-error" id="mensaje-error"></p>
+            <p class="mensaje-error" id="mensaje-error" x-show="aviso" x-text="aviso"></p>
 
-    <button type="submit">Ingrese :3</button>
-</form>
+            <button type="submit" :disabled="cargando" x-text="cargando ? 'Ingresando...' : 'Ingrese :3'"></button>
+        </form>
     </div>
+</body>
+</html>
