@@ -6,12 +6,15 @@
     <title>CyberCafeNeko:3 - Inicio</title>
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="stylesheet" href="css/panel.css">
-    <script src="js/inicioencargado.js" defer></script>
+    <link rel="stylesheet" href="css/boykisser.css">
+    <script defer src="js/config.js"></script>
+    <script defer src="js/api.js"></script>
+    <script defer src="js/inicioencargado.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
 </head>
 <body>
-     <div class="layout">
-        <aside class="sidebar"> 
+    <div class="layout">
+        <aside class="sidebar">
             <h2 class="sidebar-titulo">CyberCafeNeko :3</h2>
             <nav>
                 <a href="index.html" class="activo">Inicio</a>
@@ -20,18 +23,18 @@
                 <a href="paginas/sesion.html">Registro de Sesión</a>
                 <a href="paginas/historial.html">Historial de NekoSesiones</a>
                 <a href="paginas/inicio_admin.html">Admin meow >:3</a>
-                <link rel="stylesheet" href="../css/boykisser.css">
             </nav>
             <a href="paginas/login.html" class="cerrar-sesion">Cerrar sesión</a>
         </aside>
 
         <main class="contenido" x-data="inicio">
             <h1>Inicio</h1>
+            <p class="mensaje-error" x-show="error" x-text="error"></p>
 
             <div class="tarjetas-resumen">
                 <div class="tarjeta">
                     <p class="tarjeta-etiqueta">Total recaudado hoy</p>
-                    <p class="tarjeta-valor" x-text="'$' + totalRecaudado.toLocaleString('es-CL')"></p>
+                    <p class="tarjeta-valor" x-text="formato.dinero(totalRecaudado)"></p>
                 </div>
                 <div class="tarjeta">
                     <p class="tarjeta-etiqueta">Computadores disponibles</p>
@@ -51,22 +54,21 @@
                         <th @click="ordenar('computador')" style="cursor:pointer">Computador</th>
                         <th @click="ordenar('horaInicio')" style="cursor:pointer">Hora de inicio</th>
                         <th>Tiempo transcurrido</th>
-                        
                     </tr>
                 </thead>
                 <tbody>
-                    <template x-for="s in sesiones" :key="s.computador">
+                    <template x-for="s in sesiones" :key="s._id">
                         <tr>
-                            <td x-text="s.cliente"></td>
-                            <td x-text="s.computador"></td>
-                            <td x-text="s.horaInicio"></td>
+                            <td x-text="formato.cliente(s.cliente)"></td>
+                            <td x-text="formato.pc(s.computador)"></td>
+                            <td x-text="formato.hora(s.horaInicio)"></td>
                             <td x-text="minutos(s) + ' min'"></td>
                         </tr>
                     </template>
                 </tbody>
             </table>
+            <p x-show="sesiones.length === 0">No hay sesiones activas en este momento.</p>
         </main>
     </div>
-    
 </body>
 </html>
